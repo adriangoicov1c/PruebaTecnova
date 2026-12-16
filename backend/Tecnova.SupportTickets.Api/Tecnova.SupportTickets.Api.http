@@ -1,0 +1,54 @@
+@baseUrl = http://localhost:5246
+@ticketId = 00000000-0000-0000-0000-000000000000
+
+### List and filter tickets
+GET {{baseUrl}}/api/tickets?status=Open&priority=High&q=login&page=1&pageSize=20&sortBy=createdAt&sortDirection=desc
+Accept: application/json
+
+###
+
+### Create a ticket
+POST {{baseUrl}}/api/tickets
+X-User: ana@empresa.com
+Content-Type: application/json
+
+{
+  "title": "No puedo iniciar sesión",
+  "description": "El portal devuelve un error al autenticarme.",
+  "priority": "High"
+}
+
+###
+
+### Get a ticket
+GET {{baseUrl}}/api/tickets/{{ticketId}}
+Accept: application/json
+
+###
+
+### Change ticket status
+PATCH {{baseUrl}}/api/tickets/{{ticketId}}/status
+Content-Type: application/json
+
+{
+  "status": "InProgress"
+}
+
+###
+
+### Add a comment
+POST {{baseUrl}}/api/tickets/{{ticketId}}/comments
+X-User: ana@empresa.com
+Content-Type: application/json
+
+{
+  "text": "El equipo ya está revisando el problema."
+}
+
+###
+
+### List comments
+GET {{baseUrl}}/api/tickets/{{ticketId}}/comments
+Accept: application/json
+
+###
