@@ -9,11 +9,12 @@ import {
   TicketPage,
   TicketStatus,
 } from './ticket.models';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class TicketsService {
   private readonly http = inject(HttpClient);
-  private readonly endpoint = '/api/tickets';
+  private readonly endpoint = `http://localhost:5246/api/tickets`;
 
   list(filters: TicketFilters): Observable<TicketPage> {
     let params = new HttpParams()

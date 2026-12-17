@@ -2,14 +2,16 @@
 
 ## Cómo ejecutar
 
-Inicia la API con `dotnet run --project backend/Tecnova.SupportTickets.Api` desde la raíz. En `frontend`, ejecuta `npm install` y `npm start`; abre `http://localhost:4200`. El proxy local reenvía `/api` a `http://localhost:5246`. Ejecuta `npm run build` para validar la compilación y `npm test` para las pruebas.
+Inicia la API con `dotnet run --project backend/Tecnova.SupportTickets.Api` desde la raíz. En `frontend`, ejecuta `npm install` y `npm start`; abre `http://localhost:4200`. El proxy local reenvía `/api` a `http://localhost:5246`. La URL base se configura en `src/environments/environment.ts` (producción) y `environment.development.ts` (desarrollo), propiedad `apiUrl`. Ejecuta `npm run build` para validar la compilación y `npm test` para las pruebas.
 
 ## Estructura
 
-- `src/app/core/ticket.models.ts`: contratos y tipos del dominio frontend.
-- `src/app/core/tickets.service.ts`: acceso HTTP a tickets y comentarios.
-- `src/app/core/user-header.interceptor.ts`: header `X-User` para operaciones que lo requieren.
-- `src/app/app.ts`, `app.html`, `app.css`: pantalla responsive de listado, creación, detalle, estados y comentarios.
+- `src/app/core/`: contratos, servicio HTTP y header `X-User`.
+- `src/app/features/tickets/`: componentes standalone de filtros, lista, paginación, detalle y creación.
+- `src/app/shared/ticket-display.ts`: etiquetas, progresión de estados y validación compartida.
+- `src/app/app.ts` y `app.html`: estado de página, coordinación de acciones y composición responsive.
+- `src/app/app.css`: estilos compartidos de la pantalla.
+- `src/environments/`: URL de API seleccionada según configuración Angular.
 - `proxy.conf.json`: proxy de API usado por el servidor de desarrollo.
 
 ## Mejoras futuras

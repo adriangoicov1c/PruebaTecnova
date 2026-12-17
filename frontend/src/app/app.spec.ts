@@ -81,15 +81,40 @@ describe('App', () => {
     expect(fixture.nativeElement.textContent).toContain('Reintentar');
   });
 
-  it('validates minimum lengths after trimming user input', () => {
-    const app = TestBed.createComponent(App).componentInstance;
+  it('requests the next server page when pagination advances', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const ticket = {
+      id: '60eeff00-a123-4567-89ab-0123456789ab',
+      title: 'Error al ingresar al portal',
+      description: 'El portal no permite iniciar sesión desde esta mañana.',
+      priority: 'High',
+      status: 'Open',
+      createdAt: '2026-12-17T09:15:00Z',
+      updatedAt: '2026-12-17T09:15:00Z',
+      createdBy: 'ana@empresa.com',
+    };
 
-    app.createForm.controls.title.setValue('    x');
-    app.createForm.controls.description.setValue('        a');
-    app.commentForm.controls.text.setValue(' a ');
+    httpTesting.expectOne((request) => request.url === '/api/tickets').flush({
+      items: [ticket],
+      totalCount: 5,
+      page: 1,
+      pageSize: 4,
+    });
+    httpTesting.expectOne(`/api/tickets/${ticket.id}`).flush(ticket);
+    httpTesting.expectOne(`/api/tickets/${ticket.id}/comments`).flush([]);
+    fixture.detectChanges();
 
-    expect(app.createForm.controls.title.hasError('minlength')).toBe(true);
-    expect(app.createForm.controls.description.hasError('minlength')).toBe(true);
-    expect(app.commentForm.controls.text.hasError('minlength')).toBe(true);
+    const nextButton = fixture.nativeElement.querySelector('.pagination button:last-child') as HTMLButtonElement;
+    nextButton.click();
+    const nextPageRequest = httpTesting.expectOne((request) =>
+      request.url === '/api/tickets' && request.params.get('page') === '2');
+    nextPageRequest.flush({ items: [ticket], totalCount: 5, page: 2, pageSize: 4 });
+    httpTesting.expectOne(`/api/tickets/${ticket.id}`).flush(ticket);
+    httpTesting.expectOne(`/api/tickets/${ticket.id}/comments`).flush([]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Página 2');
   });
+
 });

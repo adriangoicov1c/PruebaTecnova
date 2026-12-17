@@ -1,0 +1,110 @@
+@if (loading()) {
+  <div class="detail-skeleton" aria-busy="true" aria-label="Cargando detalle">
+    <span></span><span></span><span></span><span></span>
+  </div>
+} @else if (ticket(); as currentTicket) {
+  <article class="detail-card">
+    <header class="detail-header">
+      <div class="detail-meta">
+        <div class="badge-row">
+          <span class="ticket-id detail-ticket-id">{{ currentTicket.id }}</span>
+          <span class="badge" [ngClass]="statusClass(currentTicket.status)">
+            <span class="status-dot"></span>{{ statusLabel(currentTicket.status) }}
+          </span>
+          <span class="badge" [ngClass]="priorityClass(currentTicket.priority)">
+            <span class="material-symbols-outlined" aria-hidden="true">priority_high</span>
+            {{ priorityLabel(currentTicket.priority) }}
+          </span>
+        </div>
+        <time class="muted" [attr.datetime]="currentTicket.updatedAt">
+          Actualizado: {{ currentTicket.updatedAt | date:'d MMM y, HH:mm' }}
+        </time>
+      </div>
+      <h2>{{ currentTicket.title }}</h2>
+      <div class="detail-facts">
+        <span><span class="material-symbols-outlined" aria-hidden="true">person</span>{{ currentTicket.createdBy }}</span>
+        <span><span class="material-symbols-outlined" aria-hidden="true">calendar_today</span>
+          Creado: {{ currentTicket.createdAt | date:'d MMM y, HH:mm' }}</span>
+      </div>
+    </header>
+
+    <section class="description">
+      <h3>Descripción</h3>
+      <p>{{ currentTicket.description }}</p>
+    </section>
+
+    <section class="workflow" aria-label="Flujo de estado del ticket">
+      <div class="workflow-heading">
+        <div>
+          <h3>Flujo de estado</h3>
+          <p>Open → InProgress → Resolved → Closed</p>
+        </div>
+        <button class="button button-primary" type="button"
+          [disabled]="statusUpdating() || !nextStatus(currentTicket.status)"
+          (click)="statusChange.emit()">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          {{ nextStatusLabel(currentTicket.status) }}
+        </button>
+      </div>
+      <div class="stepper">
+        @for (status of statuses; track status; let index = $index) {
+          <div class="step" [class.step-done]="statuses.indexOf(currentTicket.status) >= index">
+            <span class="material-symbols-outlined" aria-hidden="true">
+              {{ statuses.indexOf(currentTicket.status) > index ? 'check_circle' :
+                statuses.indexOf(currentTicket.status) === index ? 'radio_button_checked' : 'radio_button_unchecked' }}
+            </span>
+            {{ statusLabel(status) }}
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="comments">
+      <div class="comments-heading">
+        <h3>Comentarios</h3>
+        <span class="count-badge" role="status">{{ comments().length }}</span>
+      </div>
+      @if (comments().length === 0) {
+        <p class="no-comments">Aún no hay comentarios en este ticket. Sé el primero en responder.</p>
+      } @else {
+        <div class="comment-list">
+          @for (comment of comments(); track comment.id) {
+            <article class="comment">
+              <div class="comment-meta">
+                <strong>{{ comment.createdBy }}</strong>
+                <time [attr.datetime]="comment.createdAt">{{ comment.createdAt | date:'d MMM y, HH:mm' }}</time>
+              </div>
+              <p>{{ comment.text }}</p>
+            </article>
+          }
+        </div>
+      }
+      <form class="comment-form" [formGroup]="commentForm" (ngSubmit)="submitComment()">
+        <label class="field">
+          <span>Agregar comentario</span>
+          <textarea rows="3" maxlength="1000" formControlName="text"
+            placeholder="Escribe una actualización técnica o respuesta (2–1000 caracteres)..."></textarea>
+        </label>
+        <div class="field-hint">
+          @if (commentInvalid()) {
+            <span class="validation-message" role="alert">El comentario debe tener entre 2 y 1000 caracteres.</span>
+          }
+          <span class="character-count">{{ commentForm.controls.text.value.length }} / 1000</span>
+        </div>
+        <div class="form-actions">
+          <button class="button button-primary" type="submit"
+            [disabled]="submittingComment() || commentForm.invalid">
+            <span class="material-symbols-outlined" aria-hidden="true">send</span>
+            {{ submittingComment() ? 'Publicando...' : 'Publicar comentario' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </article>
+} @else {
+  <div class="empty-state detail-empty">
+    <span class="empty-icon material-symbols-outlined" aria-hidden="true">confirmation_number</span>
+    <h3>Selecciona un ticket</h3>
+    <p>El detalle, el flujo de estado y los comentarios aparecerán aquí.</p>
+  </div>
+}

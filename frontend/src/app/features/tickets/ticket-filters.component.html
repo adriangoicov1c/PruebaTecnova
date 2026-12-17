@@ -1,0 +1,33 @@
+<section class="filter-card" aria-label="Filtros y búsqueda de tickets">
+  <label class="field search-field">
+    <span>Buscar por título o descripción</span>
+    <span class="input-with-icon">
+      <span class="material-symbols-outlined" aria-hidden="true">search</span>
+      <input #searchInput type="search" [value]="searchQuery()" maxlength="200"
+        placeholder="Ej. VPN, factura, acceso..." (input)="searchChange.emit(searchInput.value)">
+    </span>
+  </label>
+  <label class="field">
+    <span>Estado</span>
+    <select #statusSelect [value]="status()" (change)="setStatus(statusSelect.value)">
+      <option value="">Todos los estados</option>
+      @for (item of statuses; track item) {
+        <option [value]="item">{{ statusLabel(item) }}</option>
+      }
+    </select>
+  </label>
+  <label class="field">
+    <span>Prioridad</span>
+    <select #prioritySelect [value]="priority()" (change)="setPriority(prioritySelect.value)">
+      <option value="">Todas las prioridades</option>
+      @for (item of priorities; track item) {
+        <option [value]="item">{{ priorityLabel(item) }}</option>
+      }
+    </select>
+  </label>
+  <button class="button button-outline clear-button" type="button" (click)="clear.emit()"
+    aria-label="Limpiar filtros" title="Limpiar filtros">
+    <span class="material-symbols-outlined" aria-hidden="true">filter_alt_off</span>
+    <span class="clear-text">Limpiar</span>
+  </button>
+</section>

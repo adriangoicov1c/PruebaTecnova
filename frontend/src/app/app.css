@@ -1,4 +1,5 @@
- :host { display: block; min-height: 100vh; }
+app-root, app-ticket-filters, app-ticket-list, app-ticket-detail, app-create-ticket-dialog { display: block; }
+app-root { min-height: 100vh; }
 
 .app-shell { min-height: 100vh; }
 .topbar { position: sticky; top: 0; z-index: 10; background: #fff; border-bottom: 1px solid #dfe7e4; }

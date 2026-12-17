@@ -1,0 +1,55 @@
+@if (open()) {
+  <div class="modal-backdrop" role="presentation" (click)="close.emit()">
+    <section class="create-modal" role="dialog" aria-modal="true" aria-labelledby="create-title"
+      (click)="$event.stopPropagation()">
+      <header class="modal-header">
+        <div>
+          <h2 id="create-title">Crear nuevo ticket</h2>
+          <p>Completa los campos requeridos para registrar la solicitud.</p>
+        </div>
+        <button class="icon-button" type="button" aria-label="Cerrar modal" (click)="close.emit()">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <form class="create-form" [formGroup]="form" (ngSubmit)="submitForm()">
+        <label class="field">
+          <span>Título *</span>
+          <input type="text" maxlength="120" formControlName="title"
+            placeholder="Ej. Error al generar reporte mensual en ERP">
+          <span class="field-hint">
+            @if (invalid('title')) {
+              <span class="validation-message" role="alert">El título es requerido (5 a 120 caracteres).</span>
+            }
+            <span class="character-count">{{ form.controls.title.value.length }} / 120</span>
+          </span>
+        </label>
+        <label class="field">
+          <span>Descripción *</span>
+          <textarea rows="4" maxlength="2000" formControlName="description"
+            placeholder="Describe los pasos para reproducir el problema y el impacto..."></textarea>
+          <span class="field-hint">
+            @if (invalid('description')) {
+              <span class="validation-message" role="alert">La descripción es requerida (10 a 2000 caracteres).</span>
+            }
+            <span class="character-count">{{ form.controls.description.value.length }} / 2000</span>
+          </span>
+        </label>
+        <label class="field">
+          <span>Prioridad *</span>
+          <select formControlName="priority">
+            @for (priority of priorities; track priority) {
+              <option [value]="priority">{{ priorityLabel(priority) }}</option>
+            }
+          </select>
+        </label>
+        <p class="user-note">El solicitante se identifica con el header X-User.</p>
+        <footer class="modal-actions">
+          <button class="button button-outline" type="button" [disabled]="submitting()" (click)="close.emit()">Cancelar</button>
+          <button class="button button-primary" type="submit" [disabled]="submitting() || form.invalid">
+            {{ submitting() ? 'Creando...' : 'Crear ticket' }}
+          </button>
+        </footer>
+      </form>
+    </section>
+  </div>
+}

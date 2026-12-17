@@ -30,39 +30,14 @@
       </section>
     }
 
-    <section class="filter-card" aria-label="Filtros y búsqueda de tickets">
-      <label class="field search-field">
-        <span>Buscar por título o descripción</span>
-        <span class="input-with-icon">
-          <span class="material-symbols-outlined" aria-hidden="true">search</span>
-          <input #searchInput type="search" [value]="searchQuery()" maxlength="200"
-            placeholder="Ej. VPN, factura, acceso..." (input)="onSearch(searchInput.value)">
-        </span>
-      </label>
-      <label class="field">
-        <span>Estado</span>
-        <select #statusSelect [value]="statusFilter()" (change)="onStatusFilter(statusSelect.value)">
-          <option value="">Todos los estados</option>
-          @for (status of statuses; track status) {
-            <option [value]="status">{{ statusLabel(status) }}</option>
-          }
-        </select>
-      </label>
-      <label class="field">
-        <span>Prioridad</span>
-        <select #prioritySelect [value]="priorityFilter()" (change)="onPriorityFilter(prioritySelect.value)">
-          <option value="">Todas las prioridades</option>
-          @for (priority of priorities; track priority) {
-            <option [value]="priority">{{ priorityLabel(priority) }}</option>
-          }
-        </select>
-      </label>
-      <button class="button button-outline clear-button" type="button" (click)="clearFilters()"
-        aria-label="Limpiar filtros" title="Limpiar filtros">
-        <span class="material-symbols-outlined" aria-hidden="true">filter_alt_off</span>
-        <span class="clear-text">Limpiar</span>
-      </button>
-    </section>
+    <app-ticket-filters
+      [searchQuery]="searchQuery()"
+      [status]="statusFilter()"
+      [priority]="priorityFilter()"
+      (searchChange)="onSearch($event)"
+      (statusChange)="onStatusFilter($event)"
+      (priorityChange)="onPriorityFilter($event)"
+      (clear)="clearFilters()" />
 
     <div class="mobile-tabs" role="tablist" aria-label="Vista de tickets">
       <button type="button" role="tab" [attr.aria-selected]="mobilePane() === 'list'"
@@ -72,241 +47,36 @@
     </div>
 
     <div class="master-detail">
-      <section class="list-panel" [class.mobile-hidden]="mobilePane() === 'detail'" aria-label="Listado de tickets">
-        <div class="section-heading">
-          <h2>Tickets registrados</h2>
-          @if (loading()) {
-            <span class="muted">Cargando...</span>
-          } @else {
-            <span class="muted tabular">{{ firstVisible() }}–{{ lastVisible() }} de {{ totalCount() }}</span>
-          }
-        </div>
+      <app-ticket-list class="list-panel"
+        [tickets]="tickets()"
+        [loading]="loading()"
+        [totalCount]="totalCount()"
+        [page]="page()"
+        [pageSize]="pageSize"
+        [selectedTicketId]="selectedTicketId()"
+        [class.mobile-hidden]="mobilePane() === 'detail'"
+        (selectTicket)="selectTicket($event)"
+        (pageChange)="changePage($event)"
+        (clearFilters)="clearFilters()" />
 
-        @if (loading()) {
-          <div class="ticket-list" aria-busy="true" aria-label="Cargando tickets">
-            @for (skeleton of [1, 2, 3]; track skeleton) {
-              <div class="skeleton-card">
-                <span></span><span></span><span></span>
-              </div>
-            }
-          </div>
-        } @else if (tickets().length === 0) {
-          <div class="empty-state">
-            <span class="empty-icon material-symbols-outlined" aria-hidden="true">inbox</span>
-            <h3>No encontramos tickets</h3>
-            <p>Prueba cambiando los filtros o el término de búsqueda.</p>
-            <button class="button button-outline" type="button" (click)="clearFilters()">Limpiar filtros</button>
-          </div>
-        } @else {
-          <div class="ticket-list">
-            @for (ticket of tickets(); track ticket.id) {
-              <button type="button" class="ticket-card" [class.selected]="ticket.id === selectedTicketId()"
-                [attr.aria-pressed]="ticket.id === selectedTicketId()" (click)="selectTicket(ticket)">
-                <span class="ticket-card-meta">
-                  <span class="ticket-id">{{ ticket.id }}</span>
-                  <time [attr.datetime]="ticket.createdAt">{{ ticket.createdAt | date:'d MMM y, HH:mm' }}</time>
-                </span>
-                <strong class="ticket-card-title">{{ ticket.title }}</strong>
-                <span class="badge-row">
-                  <span class="badge" [ngClass]="statusClass(ticket.status)">
-                    <span class="status-dot"></span>{{ statusLabel(ticket.status) }}
-                  </span>
-                  <span class="badge" [ngClass]="priorityClass(ticket.priority)">
-                    <span class="material-symbols-outlined" aria-hidden="true">priority_high</span>
-                    {{ priorityLabel(ticket.priority) }}
-                  </span>
-                </span>
-              </button>
-            }
-          </div>
-          <nav class="pagination" aria-label="Paginación de tickets">
-            <button class="button button-outline" type="button" [disabled]="page() <= 1" (click)="previousPage()">
-              <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
-              Anterior
-            </button>
-            <span class="muted tabular">Página {{ page() }} de {{ totalPages() }}</span>
-            <button class="button button-outline" type="button" [disabled]="page() >= totalPages()" (click)="nextPage()">
-              Siguiente
-              <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
-            </button>
-          </nav>
-        }
-      </section>
-
-      <section class="detail-panel" [class.mobile-hidden]="mobilePane() === 'list'" aria-label="Detalle del ticket">
-        @if (detailLoading()) {
-          <div class="detail-skeleton" aria-busy="true" aria-label="Cargando detalle">
-            <span></span><span></span><span></span><span></span>
-          </div>
-        } @else if (selectedTicket(); as ticket) {
-          <article class="detail-card">
-            <header class="detail-header">
-              <div class="detail-meta">
-                <div class="badge-row">
-                  <span class="ticket-id detail-ticket-id">{{ ticket.id }}</span>
-                  <span class="badge" [ngClass]="statusClass(ticket.status)">
-                    <span class="status-dot"></span>{{ statusLabel(ticket.status) }}
-                  </span>
-                  <span class="badge" [ngClass]="priorityClass(ticket.priority)">
-                    <span class="material-symbols-outlined" aria-hidden="true">priority_high</span>
-                    {{ priorityLabel(ticket.priority) }}
-                  </span>
-                </div>
-                <time class="muted" [attr.datetime]="ticket.updatedAt">
-                  Actualizado: {{ ticket.updatedAt | date:'d MMM y, HH:mm' }}
-                </time>
-              </div>
-              <h2>{{ ticket.title }}</h2>
-              <div class="detail-facts">
-                <span><span class="material-symbols-outlined" aria-hidden="true">person</span>{{ ticket.createdBy }}</span>
-                <span><span class="material-symbols-outlined" aria-hidden="true">calendar_today</span>
-                  Creado: {{ ticket.createdAt | date:'d MMM y, HH:mm' }}</span>
-              </div>
-            </header>
-
-            <section class="description">
-              <h3>Descripción</h3>
-              <p>{{ ticket.description }}</p>
-            </section>
-
-            <section class="workflow" aria-label="Flujo de estado del ticket">
-              <div class="workflow-heading">
-                <div>
-                  <h3>Flujo de estado</h3>
-                  <p>Open → InProgress → Resolved → Closed</p>
-                </div>
-                <button class="button button-primary" type="button" [disabled]="!nextStatus(ticket)"
-                  (click)="changeStatus()">
-                  <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
-                  @switch (nextStatus(ticket)) {
-                    @case ('InProgress') { Pasar a En progreso }
-                    @case ('Resolved') { Marcar como Resuelto }
-                    @case ('Closed') { Cerrar ticket }
-                    @default { Ticket cerrado }
-                  }
-                </button>
-              </div>
-              <div class="stepper">
-                @for (status of statuses; track status; let index = $index) {
-                  <div class="step" [class.step-done]="statuses.indexOf(ticket.status) >= index">
-                    <span class="material-symbols-outlined" aria-hidden="true">
-                      {{ statuses.indexOf(ticket.status) > index ? 'check_circle' :
-                        statuses.indexOf(ticket.status) === index ? 'radio_button_checked' : 'radio_button_unchecked' }}
-                    </span>
-                    {{ statusLabel(status) }}
-                  </div>
-                }
-              </div>
-            </section>
-
-            <section class="comments">
-              <div class="comments-heading">
-                <h3>Comentarios</h3>
-                <span class="count-badge" role="status">{{ comments().length }}</span>
-              </div>
-              @if (comments().length === 0) {
-                <p class="no-comments">Aún no hay comentarios en este ticket. Sé el primero en responder.</p>
-              } @else {
-                <div class="comment-list">
-                  @for (comment of comments(); track comment.id) {
-                    <article class="comment">
-                      <div class="comment-meta">
-                        <strong>{{ comment.createdBy }}</strong>
-                        <time [attr.datetime]="comment.createdAt">{{ comment.createdAt | date:'d MMM y, HH:mm' }}</time>
-                      </div>
-                      <p>{{ comment.text }}</p>
-                    </article>
-                  }
-                </div>
-              }
-              <form class="comment-form" [formGroup]="commentForm" (ngSubmit)="publishComment()">
-                <label class="field">
-                  <span>Agregar comentario</span>
-                  <textarea rows="3" maxlength="1000" formControlName="text"
-                    placeholder="Escribe una actualización técnica o respuesta (2–1000 caracteres)..."></textarea>
-                </label>
-                <div class="field-hint">
-                  @if (commentInvalid()) {
-                    <span class="validation-message" role="alert">El comentario debe tener entre 2 y 1000 caracteres.</span>
-                  }
-                  <span class="character-count">{{ commentForm.controls.text.value.length }} / 1000</span>
-                </div>
-                <div class="form-actions">
-                  <button class="button button-primary" type="submit"
-                    [disabled]="submittingComment() || commentForm.invalid">
-                    <span class="material-symbols-outlined" aria-hidden="true">send</span>
-                    {{ submittingComment() ? 'Publicando...' : 'Publicar comentario' }}
-                  </button>
-                </div>
-              </form>
-            </section>
-          </article>
-        } @else {
-          <div class="empty-state detail-empty">
-            <span class="empty-icon material-symbols-outlined" aria-hidden="true">confirmation_number</span>
-            <h3>Selecciona un ticket</h3>
-            <p>El detalle, el flujo de estado y los comentarios aparecerán aquí.</p>
-          </div>
-        }
-      </section>
+      <app-ticket-detail class="detail-panel"
+        [ticket]="selectedTicket()"
+        [comments]="comments()"
+        [loading]="detailLoading()"
+        [submittingComment]="submittingComment()"
+        [statusUpdating]="statusUpdating()"
+        [commentResetVersion]="commentResetVersion()"
+        [class.mobile-hidden]="mobilePane() === 'list'"
+        (statusChange)="changeStatus()"
+        (addComment)="addComment($event)" />
     </div>
   </main>
 
-  @if (createModalOpen()) {
-    <div class="modal-backdrop" role="presentation" (click)="closeCreateModal()">
-      <section class="create-modal" role="dialog" aria-modal="true" aria-labelledby="create-title"
-        (click)="$event.stopPropagation()">
-        <header class="modal-header">
-          <div>
-            <h2 id="create-title">Crear nuevo ticket</h2>
-            <p>Completa los campos requeridos para registrar la solicitud.</p>
-          </div>
-          <button class="icon-button" type="button" aria-label="Cerrar modal" (click)="closeCreateModal()">
-            <span class="material-symbols-outlined" aria-hidden="true">close</span>
-          </button>
-        </header>
-        <form class="create-form" [formGroup]="createForm" (ngSubmit)="createTicket()">
-          <label class="field">
-            <span>Título *</span>
-            <input type="text" maxlength="120" formControlName="title"
-              placeholder="Ej. Error al generar reporte mensual en ERP">
-            <span class="field-hint">
-              @if (createFieldInvalid('title')) {
-                <span class="validation-message" role="alert">El título es requerido (5 a 120 caracteres).</span>
-              }
-              <span class="character-count">{{ createForm.controls.title.value.length }} / 120</span>
-            </span>
-          </label>
-          <label class="field">
-            <span>Descripción *</span>
-            <textarea rows="4" maxlength="2000" formControlName="description"
-              placeholder="Describe los pasos para reproducir el problema y el impacto..."></textarea>
-            <span class="field-hint">
-              @if (createFieldInvalid('description')) {
-                <span class="validation-message" role="alert">La descripción es requerida (10 a 2000 caracteres).</span>
-              }
-              <span class="character-count">{{ createForm.controls.description.value.length }} / 2000</span>
-            </span>
-          </label>
-          <label class="field">
-            <span>Prioridad *</span>
-            <select formControlName="priority">
-              @for (priority of priorities; track priority) {
-                <option [value]="priority">{{ priorityLabel(priority) }}</option>
-              }
-            </select>
-          </label>
-          <p class="user-note">El solicitante se identifica con el header X-User.</p>
-          <footer class="modal-actions">
-            <button class="button button-outline" type="button" [disabled]="creating()" (click)="closeCreateModal()">Cancelar</button>
-            <button class="button button-primary" type="submit" [disabled]="creating() || createForm.invalid">
-              {{ creating() ? 'Creando...' : 'Crear ticket' }}
-            </button>
-          </footer>
-        </form>
-      </section>
-    </div>
-  }
+  <app-create-ticket-dialog
+    [open]="createModalOpen()"
+    [submitting]="creating()"
+    (close)="closeCreateModal()"
+    (submit)="createTicket($event)" />
 
   @if (toastMessage()) {
     <div class="toast" role="status" aria-live="polite">
