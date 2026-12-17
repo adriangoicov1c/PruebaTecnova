@@ -12,6 +12,8 @@
   <ItemGroup>
     <PackageReference Include="coverlet.collector" Version="6.0.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="8.0.34" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="8.0.34" />
     <PackageReference Include="xunit" Version="2.5.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />
   </ItemGroup>
@@ -21,8 +23,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Tecnova.SupportTickets.Api\Tecnova.SupportTickets.Api.csproj" />
     <ProjectReference Include="..\Tecnova.SupportTickets.Domain\Tecnova.SupportTickets.Domain.csproj" />
     <ProjectReference Include="..\Tecnova.SupportTickets.Application\Tecnova.SupportTickets.Application.csproj" />
+    <ProjectReference Include="..\Tecnova.SupportTickets.Infrastructure\Tecnova.SupportTickets.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

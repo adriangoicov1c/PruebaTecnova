@@ -48,6 +48,45 @@ public sealed class TicketStatusRulesTests
             () => ticket.ChangeStatus(TicketStatus.Open));
     }
 
-    private static Ticket CreateTicket() =>
-        new("Support request", "A sufficiently long description", TicketPriority.Medium, "operator@example.com");
+    [Theory]
+    [InlineData(TicketStatus.InProgress, TicketStatus.Open)]
+    [InlineData(TicketStatus.Resolved, TicketStatus.InProgress)]
+    [InlineData(TicketStatus.Closed, TicketStatus.Resolved)]
+    public void ChangeStatus_RejectsMovingBackwards(TicketStatus currentStatus, TicketStatus requestedStatus)
+    {
+        var ticket = CreateTicket(currentStatus);
+
+        Assert.Throws<InvalidTicketStatusTransitionException>(
+            () => ticket.ChangeStatus(requestedStatus));
+    }
+
+    [Fact]
+    public void ChangeStatus_RejectsUnknownStatusValue()
+    {
+        var ticket = CreateTicket();
+
+        Assert.Throws<InvalidTicketStatusTransitionException>(
+            () => ticket.ChangeStatus((TicketStatus)int.MaxValue));
+    }
+
+    private static Ticket CreateTicket(TicketStatus status = TicketStatus.Open)
+    {
+        var ticket = new Ticket("Support request", "A sufficiently long description", TicketPriority.Medium, "operator@example.com");
+        if (status is TicketStatus.InProgress or TicketStatus.Resolved or TicketStatus.Closed)
+        {
+            ticket.ChangeStatus(TicketStatus.InProgress);
+        }
+
+        if (status is TicketStatus.Resolved or TicketStatus.Closed)
+        {
+            ticket.ChangeStatus(TicketStatus.Resolved);
+        }
+
+        if (status == TicketStatus.Closed)
+        {
+            ticket.ChangeStatus(TicketStatus.Closed);
+        }
+
+        return ticket;
+    }
 }

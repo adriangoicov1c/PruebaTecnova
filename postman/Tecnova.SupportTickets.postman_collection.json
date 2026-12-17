@@ -1,0 +1,435 @@
+{
+  "info": {
+    "_postman_id": "d85c8d09-f11b-42ca-bdb9-4c1abef44113",
+    "name": "Tecnova Support Tickets API",
+    "description": "Pruebas funcionales para todos los endpoints de tickets y comentarios. Ejecuta las solicitudes en orden para crear un ticket y reutilizar su ID.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Crear ticket",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "{{userName}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Ticket Postman {{$guid}}\",\n  \"description\": \"Ticket creado para probar la API desde Postman.\",\n  \"priority\": \"High\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/tickets",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "tickets"
+          ]
+        },
+        "description": "Crea el ticket que utilizarán las solicitudes siguientes y guarda su ID."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('El ticket se creó correctamente (201)', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test('La respuesta contiene un ticket con ID y estado Open', function () {",
+              "    const ticket = pm.response.json();",
+              "    pm.expect(ticket).to.have.property('id').that.is.a('string').and.not.empty;",
+              "    pm.expect(ticket).to.have.property('status', 'Open');",
+              "    pm.collectionVariables.set('ticketId', ticket.id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Listar y filtrar tickets",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/tickets?status=Open&priority=High&q=Postman&page=1&pageSize=20&sortBy=createdAt&sortDirection=desc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "tickets"
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "Open"
+            },
+            {
+              "key": "priority",
+              "value": "High"
+            },
+            {
+              "key": "q",
+              "value": "Postman"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "pageSize",
+              "value": "20"
+            },
+            {
+              "key": "sortBy",
+              "value": "createdAt"
+            },
+            {
+              "key": "sortDirection",
+              "value": "desc"
+            }
+          ]
+        },
+        "description": "Prueba filtros, búsqueda, orden y paginación con el ticket creado arriba."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('La consulta de tickets responde 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('La respuesta incluye la página solicitada', function () {",
+              "    const page = pm.response.json();",
+              "    pm.expect(page.items).to.be.an('array');",
+              "    pm.expect(page).to.have.property('page', 1);",
+              "    pm.expect(page).to.have.property('pageSize', 20);",
+              "    pm.expect(page.totalCount).to.be.a('number');",
+              "    pm.expect(page.items.some(function (ticket) {",
+              "        return ticket.id === pm.collectionVariables.get('ticketId');",
+              "    })).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Obtener ticket por ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/tickets/{{ticketId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "tickets",
+            "{{ticketId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('La consulta del ticket responde 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('La respuesta corresponde al ticket creado', function () {",
+              "    const ticket = pm.response.json();",
+              "    pm.expect(ticket.id).to.eql(pm.collectionVariables.get('ticketId'));",
+              "    pm.expect(ticket).to.have.property('title');",
+              "    pm.expect(ticket).to.have.property('description');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Actualizar ticket",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Ticket actualizado desde Postman\",\n  \"description\": \"Descripción actualizada para comprobar el método PUT.\",\n  \"priority\": \"Medium\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/tickets/{{ticketId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "tickets",
+            "{{ticketId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('El ticket se actualizó correctamente (200)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('La respuesta refleja los cambios solicitados', function () {",
+              "    const ticket = pm.response.json();",
+              "    pm.expect(ticket.title).to.eql('Ticket actualizado desde Postman');",
+              "    pm.expect(ticket.priority).to.eql('Medium');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cambiar estado del ticket",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"InProgress\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/tickets/{{ticketId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "tickets",
+            "{{ticketId}}",
+            "status"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('El cambio de estado responde 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('El ticket queda en estado InProgress', function () {",
+              "    pm.expect(pm.response.json().status).to.eql('InProgress');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Agregar comentario",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('commentText', 'Comentario de prueba ' + pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('El comentario se creó correctamente (201)', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test('El comentario pertenece al ticket y conserva su texto', function () {",
+              "    const comment = pm.response.json();",
+              "    pm.expect(comment.ticketId).to.eql(pm.collectionVariables.get('ticketId'));",
+              "    pm.expect(comment.text).to.eql(pm.collectionVariables.get('commentText'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "{{userName}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"{{commentText}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/tickets/{{ticketId}}/comments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "tickets",
+            "{{ticketId}}",
+            "comments"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Listar comentarios",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/tickets/{{ticketId}}/comments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "tickets",
+            "{{ticketId}}",
+            "comments"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('La consulta de comentarios responde 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('La lista contiene el comentario creado', function () {",
+              "    const comments = pm.response.json();",
+              "    pm.expect(comments).to.be.an('array');",
+              "    pm.expect(comments.some(function (comment) {",
+              "        return comment.text === pm.collectionVariables.get('commentText');",
+              "    })).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5246",
+      "type": "string"
+    },
+    {
+      "key": "userName",
+      "value": "ana@empresa.com",
+      "type": "string"
+    },
+    {
+      "key": "ticketId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "commentText",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

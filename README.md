@@ -33,6 +33,12 @@ dotnet --version
    dotnet test Tecnova.SupportTickets.sln
    ```
 
+   Las pruebas de integración HTTP están etiquetadas con `Category=Integration` y usan una base EF Core InMemory aislada, por lo que no requieren SQL Server:
+
+   ```powershell
+   dotnet test .\backend\Tecnova.SupportTickets.Tests\Tecnova.SupportTickets.Tests.csproj --filter "Category=Integration"
+   ```
+
 3. Genera el esquema de base de datos con EF Core:
 
    ```powershell
@@ -63,6 +69,12 @@ dotnet --version
 | POST | `/api/tickets/{id}/comments` | Agrega un comentario |
 
 Las operaciones de creación requieren el header `X-User`; su valor se guarda como `CreatedBy`. Es un stub para el ejercicio, no sustituye autenticación.
+
+## Colección de Postman
+
+Importa [`postman/Tecnova.SupportTickets.postman_collection.json`](./postman/Tecnova.SupportTickets.postman_collection.json) en Postman. Inicia la API y la base de datos siguiendo los pasos anteriores; luego ejecuta la colección en orden con **Run collection**. La colección crea un ticket, guarda su ID y lo usa para probar listado filtrado, consulta, actualización, cambio de estado y creación/listado de comentarios.
+
+La variable `baseUrl` usa por defecto `http://localhost:5246`; puedes cambiarla desde las variables de la colección. Las solicitudes de creación incluyen `X-User` automáticamente.
 
 Ejemplo de creación:
 
