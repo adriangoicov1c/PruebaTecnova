@@ -14,7 +14,7 @@ import { environment } from '../../environments/environment';
 @Injectable({ providedIn: 'root' })
 export class TicketsService {
   private readonly http = inject(HttpClient);
-  private readonly endpoint = `http://localhost:5246/api/tickets`;
+  private readonly endpoint = `${environment.apiUrl.replace(/\/+$/, '')}/tickets`;
 
   list(filters: TicketFilters): Observable<TicketPage> {
     let params = new HttpParams()

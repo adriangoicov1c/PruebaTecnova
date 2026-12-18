@@ -22,11 +22,11 @@ app-root { min-height: 100vh; }
 .field input, .field select, .field textarea, .input-with-icon { width: 100%; min-height: 40px; padding: 9px 12px; border: 1px solid #cbd6d2; border-radius: 6px; background: #fff; color: #181c1c; font-size: 14px; font-weight: 400; }
 .field textarea { min-height: 92px; resize: vertical; }
 .field input::placeholder, .field textarea::placeholder { color: #899490; }
-.field input:focus, .field select:focus, .field textarea:focus { border-color: #005c55; outline: 2px solid #005c5520; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: #005c55;  }
 .input-with-icon { display: flex; align-items: center; gap: 9px; padding: 0 11px; }
 .input-with-icon .material-symbols-outlined { color: #64716e; font-size: 19px; }
 .input-with-icon input { min-width: 0; padding: 8px 0; border: 0; outline: 0; }
-.input-with-icon input:focus { outline: 0; }
+.input-with-icon:focus-within { border-color: #005c55; outline: 2px solid #005c5520; outline-offset: 0;}
 .clear-button { width: 42px; padding: 8px; }
 .clear-text, .mobile-tabs { display: none; }
 .master-detail { display: grid; grid-template-columns: minmax(310px, 5fr) minmax(0, 7fr); align-items: start; gap: 24px; margin-top: 24px; }

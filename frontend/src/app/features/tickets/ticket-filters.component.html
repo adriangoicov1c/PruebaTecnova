@@ -3,7 +3,7 @@
     <span>Buscar por título o descripción</span>
     <span class="input-with-icon">
       <span class="material-symbols-outlined" aria-hidden="true">search</span>
-      <input #searchInput type="search" [value]="searchQuery()" maxlength="200"
+      <input id="searchInput" #searchInput type="search" [value]="searchQuery()" maxlength="200"
         placeholder="Ej. VPN, factura, acceso..." (input)="searchChange.emit(searchInput.value)">
     </span>
   </label>
